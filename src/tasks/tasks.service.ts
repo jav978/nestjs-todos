@@ -1,50 +1,46 @@
-import { Injectable } from '@nestjs/common';
-
-export interface Task {
-  id: number;
-  title: string;
-  description: string;
-  completed: boolean;
-}
+import { CreateTaskDto } from './dto/create-task.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Task } from './interface/task.interface';
 
 @Injectable()
 export class TasksService {
-  private tasks: Task[] = [
-    {
-      id: 1,
-      title: 'Task 1',
-      description: 'Task 1 description',
-      completed: false,
-    },
-    {
-      id: 2,
-      title: 'Task 2',
-      description: 'Task 2 description',
-      completed: false,
-    },
-    {
-      id: 3,
-      title: 'Task 3',
-      description: 'Task 3 description',
-      completed: false,
-    },
-  ];
+  private tasks: Task[] = [];
 
   getAllTasks() {
     return this.tasks;
   }
 
   getTask(id: number) {
-    return this.tasks.find((task) => task.id === id);
+    console.log(id);
+    const taskFound = this.tasks.find((task) => task.id === id);
+
+    if (!taskFound) {
+      throw new NotFoundException(`Task with ID ${id} not found`);
+    }
+    return taskFound;
   }
 
-  createTask(task: Task) {
-    this.tasks.push(task);
-    return task;
+  createTask(task: CreateTaskDto) {
+    const newId =
+      this.tasks.length > 0 ? Math.max(...this.tasks.map((t) => t.id)) + 1 : 1;
+    const newTask: Task = {
+      title: task.title,
+      description: task.description,
+      completed: task.completed ?? false,
+      id: newId,
+    };
+    this.tasks.push(newTask);
+    return newTask;
   }
 
   updateTask(id: number, task: Task) {
     this.tasks = this.tasks.map((t) => (t.id === id ? task : t));
+    return task;
+  }
+
+  updateTaskStatus(id: number) {
+    const task = this.getTask(id);
+    task.completed = !task.completed;
     return task;
   }
 

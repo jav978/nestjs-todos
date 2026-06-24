@@ -1,32 +1,49 @@
-import { TasksService } from './tasks.service';
-import { Controller, Delete, Get, Patch, Post, Put } from '@nestjs/common';
+import { CreateTaskDto } from './dto/create-task.dto';
+import * as tasksService from './tasks.service';
+import type { Task } from './interface/task.interface';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 
-@Controller({})
+@Controller('/tasks')
 export class TasksController {
-  constructor(private tasksService: TasksService) {
-    this.tasksService = tasksService;
-  }
-  @Get('/tasks')
-  getTasks() {
+  constructor(private readonly tasksService: tasksService.TasksService) {}
+
+  @Get()
+  getTasks(@Query() query: any) {
+    console.log(query);
     return this.tasksService.getAllTasks();
   }
 
-  @Post('/tasks')
-  createTask() {
-    return 'Creando Tareas';
+  @Get('/:id')
+  getTask(@Param('id') id: string) {
+    return this.tasksService.getTask(parseInt(id));
   }
 
-  @Put('/tasks/:id')
-  updateTask() {
-    return 'Actualizando Tareas';
+  @Post()
+  createTask(@Body() task: CreateTaskDto) {
+    return this.tasksService.createTask(task);
   }
 
-  @Patch('/tasks/:id')
-  updateTaskStatus() {
-    return 'Actualizando el Status de una Tarea';
+  @Put('/:id')
+  updateTask(@Param('id') id: string, @Body() task: Task) {
+    return this.tasksService.updateTask(parseInt(id), task);
   }
-  @Delete('/tasks/:id')
-  deleteTask() {
-    return 'Eliminando una Tarea';
+
+  @Patch('/:id')
+  updateTaskStatus(@Param('id') id: string) {
+    return this.tasksService.updateTaskStatus(parseInt(id));
+  }
+  @Delete('/:id')
+  deleteTask(@Param('id') id: string) {
+    return this.tasksService.deleteTask(parseInt(id));
   }
 }

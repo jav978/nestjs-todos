@@ -1,16 +1,30 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
-import { UsersService, User } from './users.service';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
+import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import type { User } from './interface/user.interface';
 
-@Controller('users')
+@Controller()
 export class UsersController {
   constructor(private usersService: UsersService) {}
 
-  @Get()
+  @Get('/users')
   getAllUsers(): User[] {
     return this.usersService.getAllUsers();
   }
 
-  @Get(':id')
+  @Post('/users')
+  createUser(@Body() user: CreateUserDto): User {
+    return this.usersService.createUser(user);
+  }
+
+  @Get('/users/:id')
   getUser(@Param('id', ParseIntPipe) id: number): User | undefined {
     return this.usersService.getUser(id);
   }
